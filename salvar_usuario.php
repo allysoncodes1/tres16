@@ -2,34 +2,39 @@
 
 session_start();
 
-include "app/cons.php";
-require_once "app/DLL.php";
+require __DIR__ . '/app/consulta.php';
 
-$_POST = array_map('trim', $_POST);
-
-$nome = addslashes($_POST['nome'] ?? '');
-$cpf = addslashes($_POST['cpf'] ?? '');
-$endereco = addslashes($_POST['endereco'] ?? '');
-$bairro = addslashes($_POST['bairro'] ?? '');
-$cidade = addslashes($_POST['cidade'] ?? '');
-$estado = addslashes($_POST['estado'] ?? '');
-$cep = addslashes($_POST['cep'] ?? '');
-
-// verifica se o CPF já está cadastrado
-$consulta = "SELECT * FROM usuarios WHERE cpf = '$cpf'";
-$resultado = banco($server, $user, $password, $db, $consulta);
-$linha = $resultado->fetch_assoc();
-
-if($linha){
-    $consulta = "UPDATE usuarios SET nome = '$nome', endereco = '$endereco', bairro = '$bairro', cidade = '$cidade', estado = '$estado', cep = '$cep' WHERE cpf = '$cpf'";
-    banco($server, $user, $password, $db, $consulta);
-}else{
-    $consulta = "INSERT INTO usuarios (Id, nome, cpf, endereco, bairro, cidade, estado, cep) VALUES (NULL, '$nome', '$cpf', '$endereco', '$bairro', '$cidade', '$estado', '$cep')";
-    banco($server, $user, $password, $db, $consulta);
+$dados = [];
+foreach(['nome', 'cpf', 'endereco', 'bairro', 'cidade', 'estado', 'cep'] as $campo){
+    $dados[$campo] = trim($_POST[$campo] ?? '');
 }
 
-$_SESSION['cpf']  = $_POST['cpf'];
-$_SESSION['nome'] = $_POST['nome'];
+if($dados['nome'] === '' || $dados['cpf'] === ''){
+    header("Location: cadastro1.php");
+    exit;
+}
+
+$linha = buscar_um($conexao, 'SELECT usuario FROM usuarios WHERE cpf = ?', [$dados['cpf']]);
+
+// CPF que ja tem login nao pode ser reaproveitado nem sobrescrito
+if($linha && $linha['usuario'] !== null){
+    $_SESSION['aviso'] = 'Este CPF já tem cadastro. Entre com o seu login.';
+    header("Location: login.php");
+    exit;
+}
+
+if($linha){
+    consultar($conexao,
+        'UPDATE usuarios SET nome = ?, endereco = ?, bairro = ?, cidade = ?, estado = ?, cep = ? WHERE cpf = ?',
+        [$dados['nome'], $dados['endereco'], $dados['bairro'], $dados['cidade'], $dados['estado'], $dados['cep'], $dados['cpf']]);
+}else{
+    consultar($conexao,
+        'INSERT INTO usuarios (nome, cpf, endereco, bairro, cidade, estado, cep) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        array_values($dados));
+}
+
+$_SESSION['cpf']  = $dados['cpf'];
+$_SESSION['nome'] = $dados['nome'];
 
 header("Location: cadastro2.php");
 exit;

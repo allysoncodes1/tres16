@@ -14,7 +14,7 @@ $usuario = addslashes($_SESSION['usuario']);
 $cpf = addslashes($_SESSION['cpf'] ?? '');
 $numero = time();
 $pagamento = addslashes($_POST['pagamento'] ?? 'PIX');
-$data = date('d/m/Y H:i:s');
+$data = date('Y-m-d H:i:s');
 
 // itens do carrinho
 $itens = [];
@@ -36,7 +36,7 @@ foreach($itens as $item){
 
     $produto = addslashes($item['nome']);
     $valor = floatval(str_replace(',', '.', $item['preco'])) * $item['quantidade'];
-    $valor = number_format($valor, 2, ',', '.');
+    $valor = number_format($valor, 2, '.', '');
 
     $consulta = "INSERT INTO vendas (Id, numero, usuario, cpf, produto, valor, pagamento, data) VALUES (NULL, '$numero', '$usuario', '$cpf', '$produto', '$valor', '$pagamento', '$data')";
 

@@ -2,33 +2,31 @@
 
 session_start();
 
-include "app/cons.php";
-require_once "app/DLL.php";
+require __DIR__ . '/app/consulta.php';
 
-$_POST['login'] = trim($_POST['login'] ?? '');
+$login = trim($_POST['login'] ?? '');
 
-$u = addslashes($_POST['login']);
+$linha = buscar_um($conexao, 'SELECT * FROM acesso WHERE usuario = ?', [$login]);
 
-$consulta = "SELECT * FROM acesso WHERE usuario = '$u'";
-$resultado = banco($server, $user, $password, $db, $consulta);
-$linha = $resultado->fetch_assoc();
-
-if(!$linha){
+if(!$linha || !password_verify($_POST['senha'] ?? '', $linha['senha'])){
     header("Location: erro.php");
     exit;
 }
 
-if(password_verify($_POST['senha'] ?? '', $linha['senha'])){
-    $_SESSION['usuario'] = $linha['usuario'];
+session_regenerate_id(true);
 
-    $consulta = "SELECT cpf FROM usuarios WHERE usuario = '{$linha['usuario']}'";
-    $resultado = banco($server, $user, $password, $db, $consulta);
-    $dados = $resultado->fetch_assoc();
-    $_SESSION['cpf'] = $dados['cpf'] ?? '';
-
-    header("Location: index.php");
+// conta ainda sem e-mail confirmado nao entra
+if(!$linha['email_verificado']){
+    $_SESSION['verificar'] = $linha['usuario'];
+    $_SESSION['aviso'] = 'Confirme seu e-mail para entrar. Se precisar, peça um novo código.';
+    header("Location: verificar_email.php");
     exit;
 }
 
-header("Location: erro.php");
+$_SESSION['usuario'] = $linha['usuario'];
+
+$dados = buscar_um($conexao, 'SELECT cpf FROM usuarios WHERE usuario = ?', [$linha['usuario']]);
+$_SESSION['cpf'] = $dados['cpf'] ?? '';
+
+header("Location: index.php");
 exit;
