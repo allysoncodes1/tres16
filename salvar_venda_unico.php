@@ -18,9 +18,9 @@ $pagamento = $_POST['pagamento'] ?? 'PIX';
 $usuario = addslashes($_SESSION['usuario']);
 $cpf = addslashes($_SESSION['cpf'] ?? '');
 $p = addslashes($produto);
-$v = addslashes($valor);
+$v = addslashes(str_replace(',', '.', $valor));
 $pag = addslashes($pagamento);
-$data = date('d/m/Y H:i:s');
+$data = date('Y-m-d H:i:s');
 
 $consulta = "INSERT INTO vendas (Id, numero, usuario, cpf, produto, valor, pagamento, data) VALUES (NULL, '$numero', '$usuario', '$cpf', '$p', '$v', '$pag', '$data')";
 

@@ -23,6 +23,20 @@ while($linha = $resultado->fetch_assoc()){
     $compras[$linha['numero']][] = $linha;
 }
 
+require __DIR__ . '/app/consulta.php';
+
+$comprovantes = [];
+
+$lista = consultar($conexao, 'SELECT * FROM comprovantes WHERE usuario = ? ORDER BY Id', [$_SESSION['usuario']]);
+
+while($linha = mysqli_fetch_assoc($lista)){
+
+    $comprovantes[$linha['numero']][] = $linha;
+}
+
+$aviso = $_SESSION['aviso'] ?? '';
+unset($_SESSION['aviso']);
+
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -30,7 +44,7 @@ while($linha = $resultado->fetch_assoc()){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minhas Compras - Três16</title>
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
@@ -38,6 +52,8 @@ while($linha = $resultado->fetch_assoc()){
 <div class="carrinho-container">
 
 <h1>Minhas Compras</h1>
+
+<?php if($aviso){ ?><p class="aviso"><?php echo htmlspecialchars($aviso); ?></p><?php } ?>
 
 <?php if(empty($compras)){ ?>
 
@@ -73,6 +89,23 @@ while($linha = $resultado->fetch_assoc()){
 <strong>Data:</strong>
 <?php echo htmlspecialchars($itens[0]['data']); ?>
 </p>
+
+<div class="comprovantes">
+
+<?php foreach($comprovantes[$numero] ?? [] as $i => $c){ ?>
+<a href="ver_comprovante.php?id=<?php echo (int) $c['Id']; ?>" target="_blank">
+Ver comprovante <?php echo $i + 1; ?> (<?php echo htmlspecialchars(strtoupper(pathinfo($c['arquivo'], PATHINFO_EXTENSION))); ?>)
+</a>
+<?php } ?>
+
+<form action="enviar_comprovante.php" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="numero" value="<?php echo htmlspecialchars($numero); ?>">
+    <label for="arquivo-<?php echo htmlspecialchars($numero); ?>">Comprovante de pagamento (JPG, PNG, WEBP ou PDF, até 2 MB)</label>
+    <input type="file" id="arquivo-<?php echo htmlspecialchars($numero); ?>" name="arquivo" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+    <button type="submit">Enviar comprovante</button>
+</form>
+
+</div>
 
 </div>
 

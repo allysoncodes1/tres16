@@ -813,3 +813,54 @@ footer{
         font-size: 2rem;
     }
 }
+
+/* AVISOS, VERIFICAÇÃO DE E-MAIL E COMPROVANTES */
+
+.aviso{
+    background: #1d1d1d;
+    border-left: 4px solid #fff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 0 0 15px;
+    font-size: .9rem;
+}
+
+.container-formulario.coluna{
+    flex-direction: column;
+    gap: 15px;
+}
+
+.botao-secundario{
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+}
+
+.comprovantes{
+    border-top: 1px solid #222;
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+.comprovantes a{
+    display: block;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.comprovantes form{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.comprovantes label{
+    color: #aaa;
+    font-size: .9rem;
+}
+
+.comprovantes input[type=file]{
+    max-width: 100%;
+    color: #aaa;
+}

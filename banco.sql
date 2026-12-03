@@ -6,7 +6,13 @@ USE tres16;
 CREATE TABLE IF NOT EXISTS acesso (
     Id      INT AUTO_INCREMENT PRIMARY KEY,
     usuario VARCHAR(50) NOT NULL UNIQUE,
-    senha   VARCHAR(255) NOT NULL
+    senha   VARCHAR(255) NOT NULL,
+    email             VARCHAR(150) NULL UNIQUE,
+    email_verificado  TINYINT(1) NOT NULL DEFAULT 1,  -- contas antigas ficam liberadas
+    codigo_hash       VARCHAR(255) NULL,
+    codigo_expira     DATETIME NULL,
+    codigo_enviado    DATETIME NULL,
+    codigo_tentativas INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
 
 -- dados pessoais do cliente
@@ -67,6 +73,19 @@ CREATE TABLE IF NOT EXISTS avaliacoes (
     data_avaliacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario) REFERENCES acesso(usuario),
     CHECK (nota BETWEEN 1 AND 5)
+) ENGINE=InnoDB;
+
+
+-- comprovantes de pagamento enviados pelo cliente (o arquivo fica em uploads/)
+CREATE TABLE IF NOT EXISTS comprovantes (
+    Id         INT AUTO_INCREMENT PRIMARY KEY,
+    usuario    VARCHAR(50) NOT NULL,
+    numero     VARCHAR(20) NOT NULL,
+    arquivo    VARCHAR(60) NOT NULL UNIQUE,
+    tipo       VARCHAR(40) NOT NULL,
+    tamanho    INT NOT NULL,
+    data_envio DATETIME NOT NULL,
+    FOREIGN KEY (usuario) REFERENCES acesso(usuario)
 ) ENGINE=InnoDB;
 
 
